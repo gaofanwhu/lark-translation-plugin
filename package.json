@@ -3,11 +3,17 @@
   "version": "1.0.0",
   "description": "A Lark translation plugin using OpenAI to translate Chinese to colloquial English",
   "scripts": {
-    "dev": "npx http-server public -p 3000"
+    "dev": "node server.js",
+    "start": "node server.js"
   },
   "keywords": ["lark", "translation", "openai"],
   "author": "",
   "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "openai": "^6.3.0"
+  },
   "devDependencies": {
     "http-server": "^14.1.1"
   }
