@@ -1,0 +1,14 @@
+{
+  "name": "lark-translation-plugin",
+  "version": "1.0.0",
+  "description": "A Lark translation plugin using OpenAI to translate Chinese to colloquial English",
+  "scripts": {
+    "dev": "npx http-server public -p 3000"
+  },
+  "keywords": ["lark", "translation", "openai"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

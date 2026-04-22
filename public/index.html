@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lark 翻译助手</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 翻译助手</h1>
+            <p class="subtitle">中文 → 口语化英文</p>
+            <div class="api-key-section">
+                <button id="apiKeyToggleBtn" class="api-key-toggle">⚙️ 设置 API Key</button>
+                <div id="apiKeyPanel" class="api-key-panel" style="display: none;">
+                    <input 
+                        type="password" 
+                        id="apiKeyInput" 
+                        placeholder="输入你的 OpenAI API Key (sk-...)"
+                        class="api-key-input"
+                    />
+                    <button id="apiKeySaveBtn" class="btn btn-small">保存</button>
+                    <button id="apiKeyClearBtn" class="btn btn-small">清空</button>
+                    <small>⚠️ API Key 仅存储在本地浏览器中，不会上传服务器</small>
+                </div>
+                <div id="apiKeyStatus" class="api-key-status"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <label for="chineseText">输入中文：</label>
+                <textarea 
+                    id="chineseText" 
+                    placeholder="请输入需要翻译的中文文本..."
+                    rows="6"
+                    maxlength="2000"
+                ></textarea>
+                <div class="char-count">
+                    <span id="charCount">0</span>/2000
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button id="translateBtn" class="btn btn-primary">翻译</button>
+                <button id="clearBtn" class="btn btn-secondary">清空</button>
+            </div>
+
+            <div id="loadingSpinner" class="spinner" style="display: none;">
+                <div class="spinner-border"></div>
+                <p>翻译中...</p>
+            </div>
+
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+            <div id="resultSection" class="result-section" style="display: none;">
+                <div class="output-section">
+                    <label>翻译结果：</label>
+                    <div id="translationResult" class="result-text"></div>
+                    <button id="copyBtn" class="btn btn-small">复制</button>
+                </div>
+
+                <div class="lark-actions">
+                    <button id="sendToLarkBtn" class="btn btn-lark">发送到 Lark</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>由 OpenAI 提供翻译支持</p>
+        </div>
+    </div>
+
+    <!-- Lark SDK -->
+    <script type="text/javascript" src="https://s3.bytecdn.cn/ee/lark/js_sdk/h5-js-sdk-3.42.0.js"></script>
+    <script src="./js/main.js"></script>
+</body>
+</html>
