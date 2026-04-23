@@ -2,7 +2,7 @@
 
 一个基于 OpenAI 的 Lark 聊天应用，将中文文本翻译成口语化、地道的英文。
 
-**无需后端服务！直接调用 OpenAI API，部署灵活方便。**
+**当前版本使用 Node/Express 后端代理 OpenAI，请在服务端配置环境变量。**
 
 ## 功能特性
 
@@ -11,9 +11,9 @@
 - 🔄 支持从 Lark "+" 菜单快速启动
 - 💬 翻译结果可以直接发送到 Lark 聊天
 - 📋 一键复制翻译结果
-- 🎯 集成 OpenAI GPT-3.5 提供高质量翻译
-- ⚡ 纯前端应用，无需后端服务器
-- 🔒 API Key 本地存储，安全可控
+- 🎯 集成 OpenAI `gpt-4o-mini`
+- ⚡ 前端调用自建后端接口，无需在浏览器填写 API Key
+- 🔒 OpenAI Key 保存在服务端环境变量中
 
 ## 项目结构
 
@@ -24,9 +24,10 @@ lark-translation-plugin/
 │   ├── css/
 │   │   └── style.css      # 样式文件
 │   └── js/
-│       └── main.js        # 前端逻辑（直接调用 OpenAI API）
-├── package.json           # 开发依赖配置
-├── .env.example           # 环境变量模板（可选）
+│       └── main.js        # 前端逻辑（调用后端 API）
+├── server.js             # Express 服务端
+├── package.json          # 依赖和启动脚本
+├── .env.example          # 环境变量模板
 └── README.md              # 项目说明
 ```
 
@@ -39,12 +40,15 @@ cd /Users/bytedance/lark-translation-plugin
 npm install
 ```
 
-### 2. 获取 OpenAI API Key
+### 2. 配置环境变量
 
-1. 访问 [OpenAI Platform](https://platform.openai.com)
-2. 登录你的账户
-3. 进入 [API Keys 页面](https://platform.openai.com/account/api-keys)
-4. 创建一个新的 API Key（以 `sk-` 开头）
+复制 `.env.example` 为 `.env`，并填写：
+
+```bash
+OPENAI_API_KEY=sk-...
+LARK_APP_ID=cli_...
+LARK_APP_SECRET=...
+```
 
 ### 3. 本地测试
 
@@ -56,7 +60,7 @@ npm run dev
 
 浏览器访问 `http://localhost:3000`
 
-在应用中点击 **⚙️ 设置 API Key**，输入你的 OpenAI API Key，然后即可使用翻译功能。
+环境变量配置完成后，直接打开页面即可使用翻译。
 
 ### 4. 部署
 

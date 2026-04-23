@@ -1,18 +1,19 @@
 require('dotenv').config();
 const express = require('express');
 const crypto = require('crypto');
+const path = require('path');
 const { OpenAI } = require('openai');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
+const publicDir = path.join(__dirname, 'public');
 
 app.use(express.json());
-app.use(express.static('public'));
+app.use(express.static(publicDir));
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
 
 // Middleware to verify Lark SDK signature
 function generateSignature(url, timestamp, nonce) {
@@ -21,16 +22,37 @@ function generateSignature(url, timestamp, nonce) {
   return crypto.createHash('sha256').update(str).digest('hex');
 }
 
+function getOpenAIClient() {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('OPENAI_API_KEY is not configured');
+  }
+
+  return new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY
+  });
+}
+
 // API endpoint to get SDK signature
 app.get('/api/signature', (req, res) => {
   const url = req.query.url;
+  const appId = process.env.LARK_APP_ID;
+  const appSecret = process.env.LARK_APP_SECRET;
+
+  if (!url) {
+    return res.status(400).json({ error: 'URL is required' });
+  }
+
+  if (!appId || !appSecret) {
+    return res.status(500).json({ error: 'Lark app credentials are not configured' });
+  }
+
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const nonce = crypto.randomBytes(16).toString('hex');
   const signature = generateSignature(url, timestamp, nonce);
 
   res.json({
     data: {
-      appId: process.env.LARK_APP_ID,
+      appId,
       timestamp: timestamp,
       noncestr: nonce,
       signature: signature
@@ -48,6 +70,7 @@ app.post('/api/translate', async (req, res) => {
     }
 
     // Call OpenAI API for translation
+    const openai = getOpenAIClient();
     const response = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [
@@ -82,9 +105,17 @@ app.post('/api/translate', async (req, res) => {
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
+  res.json({
+    status: 'ok',
+    openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
+    larkConfigured: Boolean(process.env.LARK_APP_ID && process.env.LARK_APP_SECRET)
+  });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+if (process.env.VERCEL) {
+  module.exports = app;
+} else {
+  app.listen(PORT, () => {
+    console.log(`Server is running on http://localhost:${PORT}`);
+  });
+}
